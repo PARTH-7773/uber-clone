@@ -8,10 +8,17 @@ export const createUser = async ({ fullname, email, hasedPassword }) => {
         fullname: {
             firstname: fullname.firstname,
             lastname: fullname?.lastname
-        },  
+        },
         email,
-        password:hasedPassword
+        password: hasedPassword
     });
 
     return user
+}
+
+export const findUserDB = async (email) => {
+    if (!email) {
+        throw new Error("Email not exixst");
+    }
+    return await userModel.findOne({email}).select("+password")
 }
