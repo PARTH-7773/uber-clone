@@ -13,7 +13,6 @@ const userSchema = new mongoose.Schema({
         },
         lastname: {
             type: String,
-            minlength: [3, "Last name must be at least 3 charactors long"]
         }
     },
     email: {
@@ -21,6 +20,7 @@ const userSchema = new mongoose.Schema({
         required: true,
         trim: true,
         unique: true,
+        lowarecase:true,
         minlength: [5, "Email must be at least 5 charactors long"]
     },
     password: {
@@ -30,6 +30,15 @@ const userSchema = new mongoose.Schema({
     },
     socketId: {
         type: String
+    },
+    types:{
+        type:String,
+        enum:['seeker','employer','admin'],
+        default:'seeker'
+    },
+    phone_no:{
+        type:String,
+        default:''
     }
 
 }, { timestamps: true })
@@ -39,7 +48,7 @@ userSchema.methods.comparePassword = async function (password) {
 };
 
 userSchema.methods.generateAuthToken = function () {
-    const token = JWT.sign({ _id: this._id }, config.JWT_SECRET);
+    const token = JWT.sign({ _id: this._id }, config.JWT_SECRET,{expiresIn:"24h"});
     return token;
 };
 userSchema.statics.hashPassword = async function (password) {
@@ -49,3 +58,4 @@ userSchema.statics.hashPassword = async function (password) {
 const userModel = mongoose.model("user", userSchema);
 
 export default userModel;
+
